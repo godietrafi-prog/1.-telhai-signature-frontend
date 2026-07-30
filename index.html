@@ -43,6 +43,7 @@
     .placeholder { color:#748078; margin:auto; text-align:center; }
     .actions { display:flex; flex-wrap:wrap; gap:9px; margin:15px 0; }
     .actions button { border:1px solid var(--green); color:var(--green); background:#fff; padding:8px 13px; border-radius:7px; font:700 14px inherit; cursor:pointer; }
+    .actions button.copied { background:var(--green); color:#fff; }
     .status { min-height:22px; margin-top:10px; font-weight:700; }
     .status.error { color:#9c2323; }
     .status.ok { color:var(--green); }
@@ -108,7 +109,7 @@
         addLine:'+ הוסף שורה', linePlaceholder:'שורה נוספת', officePhone:'טלפון במשרד', mobile:'טלפון נייד',
         email:'אימייל',
         preview:'תצוגה מקדימה', placeholder:'החתימה תופיע כאן לאחר מילוי פרטי החובה.',
-        rich:'העתקת חתימה מעוצבת', image:'העתקה כתמונה',
+        rich:'העתקת חתימה מעוצבת', image:'העתקה כתמונה', copiedLabel:'הועתק ✓',
         copied:'הועתק ונרשם בהצלחה.',
         phoneHint:'יש למלא לפחות טלפון אחד (משרד או נייד).',
         infoLinesHint:'לינק ל-ResearchGate / ORCID / Google Scholar וכו\' יוצג אוטומטית כתווית נקייה וקלילה ללחיצה, למשל: ResearchGate · ORCID',
@@ -122,7 +123,7 @@
         addLine:'+ Add line', linePlaceholder:'Additional line', officePhone:'Office phone', mobile:'Mobile phone',
         email:'Email',
         preview:'Preview', placeholder:'Your signature will appear after required details are filled.',
-        rich:'Copy formatted signature', image:'Copy as image',
+        rich:'Copy formatted signature', image:'Copy as image', copiedLabel:'Copied ✓',
         copied:'Copied and logged successfully.',
         phoneHint:'Fill in at least one phone number (office or mobile).',
         infoLinesHint:'A ResearchGate / ORCID / Google Scholar (etc.) link is shown automatically as a clean clickable label, e.g.: ResearchGate · ORCID',
@@ -197,8 +198,8 @@
       document.getElementById('pageTitle').textContent = text.pageTitle;
       document.getElementById('intro').textContent = text.intro;
       document.getElementById('previewTitle').textContent = text.preview;
-      document.getElementById('copyRich').textContent = text.rich;
-      document.getElementById('copyImage').textContent = text.image;
+      resetCopiedState(document.getElementById('copyRich'));
+      resetCopiedState(document.getElementById('copyImage'));
       document.getElementById('phoneHint').textContent = text.phoneHint;
       statusNode.textContent = '';
       schedulePreview();
@@ -248,8 +249,15 @@
       setCopyEnabled(true);
     }
     function setCopyEnabled(enabled) {
-      document.getElementById('copyRich').disabled = !enabled;
-      document.getElementById('copyImage').disabled = !enabled;
+      ['copyRich', 'copyImage'].forEach(id => {
+        const btn = document.getElementById(id);
+        btn.disabled = !enabled;
+        resetCopiedState(btn);
+      });
+    }
+    function resetCopiedState(btn) {
+      btn.classList.remove('copied');
+      btn.textContent = copy[languageInput.value][btn.id === 'copyRich' ? 'rich' : 'image'];
     }
     function showError(error) { setStatus(error && error.message ? error.message : String(error), 'error'); }
     function setStatus(message, type) {
@@ -277,6 +285,8 @@
     }
 
     document.getElementById('copyRich').addEventListener('click', async () => {
+      const btn = document.getElementById('copyRich');
+      if (btn.classList.contains('copied')) { resetCopiedState(btn); return; }
       try {
         if (navigator.clipboard && window.ClipboardItem) {
           await navigator.clipboard.write([new ClipboardItem({
@@ -295,10 +305,14 @@
         }
         setStatus(copy[languageInput.value].copied, 'ok');
         logUsage();
+        btn.classList.add('copied');
+        btn.textContent = copy[languageInput.value].copiedLabel;
       } catch (error) { showError(error); }
     });
 
     document.getElementById('copyImage').addEventListener('click', async () => {
+      const btn = document.getElementById('copyImage');
+      if (btn.classList.contains('copied')) { resetCopiedState(btn); return; }
       try {
         const target = document.getElementById('preview').firstElementChild;
         const canvas = await html2canvas(target, {backgroundColor:'#ffffff', scale:2, useCORS:true, allowTaint:false});
@@ -313,6 +327,8 @@
         }
         setStatus(copy[languageInput.value].copied, 'ok');
         logUsage();
+        btn.classList.add('copied');
+        btn.textContent = copy[languageInput.value].copiedLabel;
       } catch (error) { showError(error); }
     });
 
