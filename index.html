@@ -49,6 +49,8 @@
     .status.ok { color:var(--green); }
     #copySource { position:fixed; left:-10000px; top:0; }
     .credit { text-align:center; margin-top:16px; padding-top:12px; border-top:1px solid var(--line); color:#738078; font:11px 'Poppins',Arial,sans-serif; letter-spacing:.05em; }
+    .credit a { color:inherit; text-decoration:underline; text-underline-offset:2px; }
+    .credit a:hover { color:var(--green); }
     @media (max-width:780px) { .grid { grid-template-columns:1fr; } .fields { grid-template-columns:1fr; } .field.full { grid-column:auto; } .name-row { grid-template-columns:1fr 1fr; } }
   </style>
 </head>
@@ -85,7 +87,7 @@
           </div>
           <div id="status" class="status" role="status" aria-live="polite"></div>
         </form>
-        <div class="credit">Created by Rafi Steckler</div>
+        <div class="credit">Created by <a href="https://www.telhai.ac.il/en/dr-rafi-steckler" target="_blank" rel="noopener">Rafi Steckler</a></div>
       </section>
       <section class="card">
         <h2 id="previewTitle">תצוגה מקדימה</h2>
