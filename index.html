@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>מחולל חתימות תל-חי</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;700&family=Poppins:wght@400;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <style>
+    :root { --green:#0B661B; --dark:#171717; --line:#d9e5db; --bg:#f4f7f4; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg); color:var(--dark); font-family:'Assistant','Segoe UI',Arial,sans-serif; }
+    .shell { width:min(1400px,calc(100% - 28px)); margin:28px auto; }
+    header { margin-bottom:18px; text-align:center; }
+    h1 { color:var(--green); margin:0 0 4px; font-size:30px; }
+    header p { margin:0; color:#536057; }
+    .grid { display:grid; grid-template-columns:minmax(340px,500px) minmax(0,1fr); gap:20px; align-items:start; }
+    .card { background:#fff; border:1px solid var(--line); border-radius:14px; box-shadow:0 8px 28px rgba(20,65,28,.07); padding:22px; }
+    .language { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:18px; }
+    .language button { border:1px solid var(--green); background:#fff; color:var(--green); border-radius:8px; padding:9px; font:700 15px inherit; cursor:pointer; }
+    .language button.active { color:#fff; background:var(--green); }
+    .fields { display:grid; grid-template-columns:1fr 1fr; gap:13px; }
+    .field.full { grid-column:1/-1; }
+    .name-row { display:grid; grid-template-columns:1fr 1.2fr 1.2fr 0.9fr; gap:8px; align-items:end; }
+    .hint { margin:5px 0 0; color:#8a958c; font-size:12px; line-height:1.5; }
+    .section { grid-column:1/-1; border-top:1px solid var(--line); padding-top:14px; margin-top:3px; }
+    .section-title { margin:0 0 10px; color:var(--green); font-size:16px; }
+    .line-list { display:grid; gap:8px; }
+    .line-row { display:flex; gap:7px; align-items:center; }
+    .remove-line { flex:0 0 34px; height:38px; border:1px solid #b9c8bc; border-radius:7px; background:#fff; color:#7b2929; font:700 18px Arial,sans-serif; cursor:pointer; }
+    .add-line { margin-top:8px; border:0; background:transparent; color:var(--green); padding:3px 0; font:700 14px inherit; cursor:pointer; }
+    .help-tip { display:inline-flex; align-items:center; justify-content:center; width:16px; height:16px; margin-inline-start:6px; border-radius:50%; background:#c8d4ca; color:#33422f; font:700 11px Arial,sans-serif; cursor:help; position:relative; vertical-align:middle; }
+    .help-tip:hover::after { content:attr(data-tip); position:absolute; bottom:135%; inset-inline-start:50%; transform:translateX(-50%); background:#26332a; color:#fff; padding:9px 11px; border-radius:7px; font:400 12px/1.45 'Assistant',Arial,sans-serif; white-space:normal; width:230px; text-align:start; z-index:20; box-shadow:0 6px 18px rgba(0,0,0,.2); }
+    .help-tip:hover::before { content:''; position:absolute; bottom:118%; inset-inline-start:50%; transform:translateX(-50%); border:6px solid transparent; border-top-color:#26332a; z-index:20; }
+    label { display:block; font-weight:700; margin-bottom:4px; }
+    input { width:100%; border:1px solid #b9c8bc; border-radius:7px; padding:10px 11px; font:16px inherit; color:var(--dark); background:#fff; }
+    input:focus { outline:3px solid rgba(11,102,27,.12); border-color:var(--green); }
+    h2 { margin:0 0 13px; font-size:21px; color:var(--green); }
+    .preview { min-height:158px; display:flex; align-items:center; overflow:auto; padding:20px; border:1px dashed #9ab49f; border-radius:9px; background:#fff; }
+    .placeholder { color:#748078; margin:auto; text-align:center; }
+    .actions { display:flex; flex-wrap:wrap; gap:9px; margin:15px 0; }
+    .actions button { border:1px solid var(--green); color:var(--green); background:#fff; padding:8px 13px; border-radius:7px; font:700 14px inherit; cursor:pointer; }
+    .status { min-height:22px; margin-top:10px; font-weight:700; }
+    .status.error { color:#9c2323; }
+    .status.ok { color:var(--green); }
+    #copySource { position:fixed; left:-10000px; top:0; }
+    .credit { text-align:center; margin-top:16px; padding-top:12px; border-top:1px solid var(--line); color:#738078; font:11px 'Poppins',Arial,sans-serif; letter-spacing:.05em; }
+    @media (max-width:780px) { .grid { grid-template-columns:1fr; } .fields { grid-template-columns:1fr; } .field.full { grid-column:auto; } .name-row { grid-template-columns:1fr 1fr; } }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <h1 id="pageTitle">מחולל חתימות דוא"ל</h1>
+      <p id="intro">מלאו את הפרטים והעתיקו חתימה מעוצבת לדוא"ל.</p>
+    </header>
+    <div class="grid">
+      <section class="card">
+        <div class="language" role="group" aria-label="Language">
+          <button type="button" id="heButton" class="active" data-language="he">עברית</button>
+          <button type="button" id="enButton" data-language="en">English</button>
+        </div>
+        <form id="signatureForm">
+          <input type="hidden" name="language" id="language" value="he">
+          <div class="fields">
+            <div class="field full name-row">
+              <div><label for="namePrefix" data-label="namePrefix">תואר (אופציונלי)</label><input id="namePrefix" name="namePrefix" maxlength="20" placeholder="ד&quot;ר / פרופ&#39;"></div>
+              <div><label for="firstName" data-label="firstName">שם פרטי</label><input id="firstName" name="firstName" required maxlength="80"></div>
+              <div><label for="lastName" data-label="lastName">שם משפחה</label><input id="lastName" name="lastName" required maxlength="80"></div>
+              <div><label for="nameSuffix" data-label="nameSuffix">תארים (אופציונלי)</label><input id="nameSuffix" name="nameSuffix" maxlength="30" placeholder="PhD; MSc"></div>
+            </div>
+            <div class="field full"><label for="title" data-label="title">תפקיד</label><input id="title" name="title" maxlength="120"></div>
+            <div class="field full"><label for="unit" data-label="unit">יחידה ארגונית</label><input id="unit" name="unit" maxlength="120"></div>
+            <div class="field full"><label data-label="infoLines">מידע נוסף לחוקר/ת</label><div id="infoLines" class="line-list"></div><button type="button" class="add-line" data-add-line="infoLines">+ הוסף שורה</button><span class="help-tip" data-hint-key="infoLinesHint" tabindex="0">?</span></div>
+            <div class="section"><h3 class="section-title" data-copy="contactSection">פרטי קשר</h3></div>
+            <div class="field"><label for="officePhone" data-label="officePhone">טלפון במשרד</label><input id="officePhone" name="officePhone" inputmode="tel" autocomplete="off" maxlength="11" placeholder="04-8720008"></div>
+            <div class="field"><label for="mobile" data-label="mobile">טלפון נייד</label><input id="mobile" name="mobile" inputmode="tel" autocomplete="tel" maxlength="12" placeholder="052-2824747"></div>
+            <div class="field full" id="phoneHint" style="margin-top:-6px;color:#738078;font-size:13px;"></div>
+            <div class="field full"><label for="email" data-label="email">אימייל</label><input id="email" name="email" required type="email" maxlength="120" placeholder="name@telhai.ac.il"></div>
+            <div class="field full"><label data-label="footerLines">שורות מתחת לפרטי הקשר</label><div id="footerLines" class="line-list"></div><button type="button" class="add-line" data-add-line="footerLines">+ הוסף שורה</button><span class="help-tip" data-hint-key="footerLinesHint" tabindex="0">?</span></div>
+          </div>
+          <div id="status" class="status" role="status" aria-live="polite"></div>
+        </form>
+        <div class="credit">Created by Rafi Steckler</div>
+      </section>
+      <section class="card">
+        <h2 id="previewTitle">תצוגה מקדימה</h2>
+        <div id="preview" class="preview"><p class="placeholder">החתימה תופיע כאן לאחר יצירה.</p></div>
+        <div class="actions">
+          <button type="button" id="copyRich" disabled>העתק חתימה מעוצבת</button>
+          <button type="button" id="copyImage" disabled>העתק כתמונה</button>
+        </div>
+        <div id="copySource" contenteditable="true" aria-hidden="true"></div>
+      </section>
+    </div>
+  </main>
+  <script>
+    const API_URL = 'https://script.google.com/macros/s/AKfycbxl-hpgdhNHpHdWu2Ue1VU6WLAaD75aeXNa-POVkoS4JaZGCZQa1M_moK3hFfhTrurXXQ/exec';
+    const copy = {
+      he: {
+        pageTitle:'מחולל חתימות דוא"ל', intro:'מלאו את הפרטים והעתיקו חתימה מעוצבת לדוא"ל.',
+        namePrefix:'תואר (אופציונלי)', nameSuffix:'תארים (אופציונלי)',
+        firstName:'שם פרטי', lastName:'שם משפחה', title:'תפקיד (אופציונלי)', unit:'יחידה ארגונית (אופציונלי)',
+        infoLines:'מידע נוסף לחוקר/ת', footerLines:'שורות מתחת לפרטי הקשר', contactSection:'פרטי קשר',
+        addLine:'+ הוסף שורה', linePlaceholder:'שורה נוספת', officePhone:'טלפון במשרד', mobile:'טלפון נייד',
+        email:'אימייל',
+        preview:'תצוגה מקדימה', placeholder:'החתימה תופיע כאן לאחר מילוי פרטי החובה.',
+        rich:'העתקת חתימה מעוצבת', image:'העתקה כתמונה',
+        copied:'הועתק ונרשם בהצלחה.',
+        phoneHint:'יש למלא לפחות טלפון אחד (משרד או נייד).',
+        infoLinesHint:'לינק ל-ResearchGate / ORCID / Google Scholar וכו\' יוצג אוטומטית כתווית נקייה וקלילה ללחיצה, למשל: ResearchGate · ORCID',
+        footerLinesHint:'אותו דבר כאן - הדביקו קישור פרופיל מלא, הוא יוצג בשורה אחת ככפתור קליק קטן, לא כ-URL ארוך.'
+      },
+      en: {
+        pageTitle:'Email Signature Generator', intro:'Enter your details, then copy the formatted signature into your email settings.',
+        namePrefix:'Prefix (optional)', nameSuffix:'Suffix (optional)',
+        firstName:'First name', lastName:'Last name', title:'Title (optional)', unit:'Organizational unit (optional)',
+        infoLines:'Researcher information', footerLines:'Lines below contact details', contactSection:'Contact details',
+        addLine:'+ Add line', linePlaceholder:'Additional line', officePhone:'Office phone', mobile:'Mobile phone',
+        email:'Email',
+        preview:'Preview', placeholder:'Your signature will appear after required details are filled.',
+        rich:'Copy formatted signature', image:'Copy as image',
+        copied:'Copied and logged successfully.',
+        phoneHint:'Fill in at least one phone number (office or mobile).',
+        infoLinesHint:'A ResearchGate / ORCID / Google Scholar (etc.) link is shown automatically as a clean clickable label, e.g.: ResearchGate · ORCID',
+        footerLinesHint:'Same here - paste a full profile link and it renders as a small one-line link, not a long raw URL.'
+      }
+    };
+    let currentHtml = '';
+    let previewTimer = 0;
+    let previewSequence = 0;
+    const form = document.getElementById('signatureForm');
+    const languageInput = document.getElementById('language');
+    const statusNode = document.getElementById('status');
+
+    /**
+     * Live-formats a phone input as the user types raw digits, inserting the
+     * dash after the local area/prefix code (04-XXXXXXX for office, 054-XXXXXXX
+     * for mobile) instead of requiring the user to type the dash themselves.
+     */
+    function formatPhoneLive(rawValue, prefixLen) {
+      const digits = rawValue.replace(/\D/g, '').slice(0, prefixLen + 7);
+      if (digits.length <= prefixLen) return digits;
+      return digits.slice(0, prefixLen) + '-' + digits.slice(prefixLen);
+    }
+    function bindPhoneMask(input, prefixLen) {
+      input.addEventListener('input', () => {
+        const formatted = formatPhoneLive(input.value, prefixLen);
+        if (formatted !== input.value) input.value = formatted;
+      });
+    }
+    bindPhoneMask(document.getElementById('officePhone'), 2);
+    bindPhoneMask(document.getElementById('mobile'), 3);
+
+    function gatherFormData() {
+      const data = Object.fromEntries(new FormData(form).entries());
+      data.infoLines = Array.from(document.querySelectorAll('#infoLines input')).map(input => input.value);
+      data.footerLines = Array.from(document.querySelectorAll('#footerLines input')).map(input => input.value);
+      return data;
+    }
+
+    function addLine(group, value) {
+      if (document.querySelectorAll('#' + group + ' input').length >= 5) return;
+      const row = document.createElement('div');
+      row.className = 'line-row';
+      row.innerHTML = '<input type="text" maxlength="120"><button type="button" class="remove-line" aria-label="Remove line">×</button>';
+      row.querySelector('input').value = value || '';
+      row.querySelector('input').placeholder = copy[languageInput.value].linePlaceholder;
+      row.querySelector('.remove-line').addEventListener('click', () => { row.remove(); schedulePreview(); });
+      document.getElementById(group).appendChild(row);
+      row.querySelector('input').focus();
+      schedulePreview();
+    }
+
+    document.querySelectorAll('[data-add-line]').forEach(button => {
+      button.addEventListener('click', () => addLine(button.dataset.addLine, ''));
+    });
+    document.querySelectorAll('[data-language]').forEach(button => {
+      button.addEventListener('click', () => setLanguage(button.dataset.language));
+    });
+
+    function setLanguage(language) {
+      languageInput.value = language;
+      const text = copy[language];
+      document.documentElement.lang = language;
+      document.documentElement.dir = language === 'he' ? 'rtl' : 'ltr';
+      form.dir = language === 'he' ? 'rtl' : 'ltr';
+      document.querySelectorAll('[data-language]').forEach(button => button.classList.toggle('active', button.dataset.language === language));
+      document.querySelectorAll('[data-label]').forEach(label => { label.textContent = text[label.dataset.label]; });
+      document.querySelectorAll('[data-hint-key]').forEach(tip => { tip.setAttribute('data-tip', text[tip.dataset.hintKey]); });
+      document.querySelectorAll('[data-copy]').forEach(node => { node.textContent = text[node.dataset.copy]; });
+      document.querySelectorAll('[data-add-line]').forEach(button => { button.textContent = text.addLine; });
+      document.querySelectorAll('.line-row input').forEach(input => { input.placeholder = text.linePlaceholder; });
+      document.getElementById('pageTitle').textContent = text.pageTitle;
+      document.getElementById('intro').textContent = text.intro;
+      document.getElementById('previewTitle').textContent = text.preview;
+      document.getElementById('copyRich').textContent = text.rich;
+      document.getElementById('copyImage').textContent = text.image;
+      document.getElementById('phoneHint').textContent = text.phoneHint;
+      statusNode.textContent = '';
+      schedulePreview();
+    }
+
+    function isPreviewReady(data) {
+      return data.firstName.trim() && data.lastName.trim() && data.email.trim() &&
+        (data.officePhone.trim() || data.mobile.trim()) &&
+        /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email.trim());
+    }
+
+    function schedulePreview() {
+      clearTimeout(previewTimer);
+      previewTimer = setTimeout(requestPreview, 300);
+    }
+
+    function requestPreview() {
+      const data = gatherFormData();
+      if (!isPreviewReady(data)) {
+        currentHtml = '';
+        document.getElementById('preview').innerHTML = '<p class="placeholder">' + copy[languageInput.value].placeholder + '</p>';
+        setCopyEnabled(false);
+        return;
+      }
+      const sequence = ++previewSequence;
+      fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'preview', data })
+      })
+        .then(response => response.json())
+        .then(result => {
+          if (sequence !== previewSequence || !result.complete) return;
+          displaySignature(result);
+        })
+        .catch(() => {});
+    }
+
+    form.addEventListener('input', schedulePreview);
+    form.addEventListener('change', schedulePreview);
+    form.addEventListener('submit', event => event.preventDefault());
+
+    function displaySignature(result) {
+      currentHtml = result.html;
+      document.getElementById('preview').innerHTML = currentHtml;
+      document.getElementById('copySource').innerHTML = currentHtml;
+      setCopyEnabled(true);
+    }
+    function setCopyEnabled(enabled) {
+      document.getElementById('copyRich').disabled = !enabled;
+      document.getElementById('copyImage').disabled = !enabled;
+    }
+    function showError(error) { setStatus(error && error.message ? error.message : String(error), 'error'); }
+    function setStatus(message, type) {
+      statusNode.textContent = message;
+      statusNode.className = 'status' + (type ? ' ' + type : '');
+    }
+
+    /**
+     * Copying is the actual signal of real use, so logging happens here rather
+     * than behind a separate "Generate" button - the live preview already builds
+     * the same HTML without logging, so a button whose only remaining job was
+     * "log this" was easy to route around entirely (fill the form, copy straight
+     * from the preview, never click it). This call is fire-and-forget: the copy
+     * itself already succeeded client-side, so a logging hiccup shouldn't block
+     * or scare the user with an error after the fact.
+     */
+    function logUsage() {
+      fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'generate', data: gatherFormData() })
+      })
+        .then(response => response.json())
+        .catch(err => console.warn('Usage logging failed:', err));
+    }
+
+    document.getElementById('copyRich').addEventListener('click', async () => {
+      try {
+        if (navigator.clipboard && window.ClipboardItem) {
+          await navigator.clipboard.write([new ClipboardItem({
+            'text/html': new Blob([currentHtml], {type:'text/html'}),
+            'text/plain': new Blob([document.getElementById('copySource').innerText], {type:'text/plain'})
+          })]);
+        } else {
+          const source = document.getElementById('copySource');
+          const range = document.createRange();
+          range.selectNodeContents(source);
+          const selection = window.getSelection();
+          selection.removeAllRanges();
+          selection.addRange(range);
+          document.execCommand('copy');
+          selection.removeAllRanges();
+        }
+        setStatus(copy[languageInput.value].copied, 'ok');
+        logUsage();
+      } catch (error) { showError(error); }
+    });
+
+    document.getElementById('copyImage').addEventListener('click', async () => {
+      try {
+        const target = document.getElementById('preview').firstElementChild;
+        const canvas = await html2canvas(target, {backgroundColor:'#ffffff', scale:2, useCORS:true, allowTaint:false});
+        if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) {
+          const blob = await new Promise((resolve, reject) => canvas.toBlob(value => value ? resolve(value) : reject(new Error('Could not create PNG.')), 'image/png'));
+          await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);
+        } else {
+          const link = document.createElement('a');
+          link.download = 'tel-hai-email-signature.png';
+          link.href = canvas.toDataURL('image/png');
+          link.click();
+        }
+        setStatus(copy[languageInput.value].copied, 'ok');
+        logUsage();
+      } catch (error) { showError(error); }
+    });
+
+    setLanguage('he');
+  </script>
+</body>
+</html>
