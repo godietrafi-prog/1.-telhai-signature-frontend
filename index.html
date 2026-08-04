@@ -323,6 +323,17 @@
         return;
       }
       const sequence = ++previewSequence;
+      fetchPreview(data, sequence, true);
+    }
+
+    /**
+     * Apps Script's /exec endpoint occasionally fails transiently (404 or a dropped
+     * connection, not a real validation error) - with no retry, that silently freezes
+     * the preview until some later edit happens to succeed, which looks like "editing
+     * this field doesn't update the preview" even though every field behaves the same.
+     * One retry after a short delay covers that without masking a real, persistent error.
+     */
+    function fetchPreview(data, sequence, allowRetry) {
       fetch(API_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -330,10 +341,16 @@
       })
         .then(response => response.json())
         .then(result => {
-          if (sequence !== previewSequence || !result.complete) return;
+          if (sequence !== previewSequence) return;
+          if (!result.complete) {
+            if (allowRetry) setTimeout(() => fetchPreview(data, sequence, false), 1200);
+            return;
+          }
           displaySignature(result);
         })
-        .catch(() => {});
+        .catch(() => {
+          if (sequence === previewSequence && allowRetry) setTimeout(() => fetchPreview(data, sequence, false), 1200);
+        });
     }
 
     form.addEventListener('input', schedulePreview);
