@@ -22,6 +22,8 @@
     .language { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:18px; }
     .language button { border:1px solid var(--green); background:#fff; color:var(--green); border-radius:8px; padding:9px; font:700 15px inherit; cursor:pointer; }
     .language button.active { color:#fff; background:var(--green); }
+    .clear-form { display:block; margin:0 0 18px; margin-inline-start:auto; border:1px solid #b9c8bc; background:#fff; color:#7b2929; border-radius:8px; padding:7px 12px; font:700 13px inherit; cursor:pointer; }
+    .clear-form:hover { background:#fbf2f2; }
     .fields { display:grid; grid-template-columns:1fr 1fr; gap:13px; }
     .field.full { grid-column:1/-1; }
     .name-row { display:grid; grid-template-columns:1fr 1.2fr 1.2fr 0.9fr; gap:8px; align-items:end; }
@@ -30,6 +32,7 @@
     .section-title { margin:0 0 10px; color:var(--green); font-size:16px; }
     .line-list { display:grid; gap:8px; }
     .line-row { display:flex; gap:7px; align-items:center; }
+    .line-row select { flex:0 0 90px; border:1px solid #b9c8bc; border-radius:7px; padding:10px 6px; font:15px inherit; color:var(--dark); background:#fff; }
     .remove-line { flex:0 0 34px; height:38px; border:1px solid #b9c8bc; border-radius:7px; background:#fff; color:#7b2929; font:700 18px Arial,sans-serif; cursor:pointer; }
     .add-line { margin-top:8px; border:0; background:transparent; color:var(--green); padding:3px 0; font:700 14px inherit; cursor:pointer; }
     .help-tip { display:inline-flex; align-items:center; justify-content:center; width:16px; height:16px; margin-inline-start:6px; border-radius:50%; background:#c8d4ca; color:#33422f; font:700 11px Arial,sans-serif; cursor:help; position:relative; vertical-align:middle; }
@@ -58,7 +61,7 @@
   <main class="shell">
     <header>
       <h1 id="pageTitle">מחולל חתימות דוא"ל</h1>
-      <p id="intro">מלאו את הפרטים והעתיקו חתימה מעוצבת לדוא"ל.</p>
+      <p id="intro">מלאו את הפרטים והעתיקו את החתימה המעוצבת להגדרות החתימה בתוכנת הדוא"ל שלכם (Outlook, Gmail וכו').</p>
     </header>
     <div class="grid">
       <section class="card">
@@ -66,6 +69,7 @@
           <button type="button" id="heButton" class="active" data-language="he">עברית</button>
           <button type="button" id="enButton" data-language="en">English</button>
         </div>
+        <button type="button" id="clearForm" class="clear-form" data-copy="clearForm">🗑 נקה טופס</button>
         <form id="signatureForm">
           <input type="hidden" name="language" id="language" value="he">
           <div class="fields">
@@ -82,8 +86,11 @@
             <div class="field"><label for="officePhone" data-label="officePhone">טלפון במשרד</label><input id="officePhone" name="officePhone" inputmode="tel" autocomplete="off" maxlength="11" placeholder="04-8720008"></div>
             <div class="field"><label for="mobile" data-label="mobile">טלפון נייד</label><input id="mobile" name="mobile" inputmode="tel" autocomplete="tel" maxlength="12" placeholder="052-2824747"></div>
             <div class="field full" id="phoneHint" style="margin-top:-6px;color:#738078;font-size:13px;"></div>
+            <div class="field full"><div id="extraPhones" class="line-list"></div><button type="button" class="add-line" id="addPhoneBtn" data-copy="addPhone">+ הוסף טלפון נוסף</button></div>
             <div class="field full"><label for="email" data-label="email">אימייל</label><input id="email" name="email" required type="email" maxlength="120" placeholder="name@telhai.ac.il"></div>
-            <div class="field full"><label data-label="footerLines">שורות מתחת לפרטי הקשר</label><div id="footerLines" class="line-list"></div><button type="button" class="add-line" data-add-line="footerLines">+ הוסף שורה</button><span class="help-tip" data-hint-key="footerLinesHint" tabindex="0">?</span></div>
+            <div class="field full"><div id="extraEmails" class="line-list"></div><button type="button" class="add-line" id="addEmailBtn" data-copy="addEmail">+ הוסף אימייל נוסף</button></div>
+            <div class="field full"><label for="website" data-label="website">אתר אינטרנט (אופציונלי)</label><input id="website" name="website" maxlength="200" placeholder="www.example.com"></div>
+            <div class="field full"><label data-label="footerLines">קישורים לרשתות חברתיות</label><div id="footerLines" class="line-list"></div><button type="button" class="add-line" data-add-line="footerLines">+ הוסף שורה</button><span class="help-tip" data-hint-key="footerLinesHint" tabindex="0">?</span></div>
           </div>
           <div id="status" class="status" role="status" aria-live="polite"></div>
         </form>
@@ -104,32 +111,42 @@
     const API_URL = 'https://script.google.com/macros/s/AKfycbxl-hpgdhNHpHdWu2Ue1VU6WLAaD75aeXNa-POVkoS4JaZGCZQa1M_moK3hFfhTrurXXQ/exec';
     const copy = {
       he: {
-        pageTitle:'מחולל חתימות דוא"ל', intro:'מלאו את הפרטים והעתיקו חתימה מעוצבת לדוא"ל.',
-        namePrefix:'תואר (אופציונלי)', nameSuffix:'תארים (אופציונלי)',
+        pageTitle:'מחולל חתימות דוא"ל', intro:'מלאו את הפרטים והעתיקו את החתימה המעוצבת להגדרות החתימה בתוכנת הדוא"ל שלכם (Outlook, Gmail וכו\').',
+        namePrefix:'תואר (אופציונלי)', nameSuffix:'תארים (אופציונלי)', namePrefixPlaceholder:'ד"ר / פרופ\'',
         firstName:'שם פרטי', lastName:'שם משפחה', title:'תפקיד (אופציונלי)', unit:'יחידה ארגונית (אופציונלי)',
-        infoLines:'מידע נוסף לחוקר/ת', footerLines:'שורות מתחת לפרטי הקשר', contactSection:'פרטי קשר',
+        infoLines:'מידע נוסף לחוקר/ת', footerLines:'קישורים לרשתות חברתיות', contactSection:'פרטי קשר',
         addLine:'+ הוסף שורה', linePlaceholder:'שורה נוספת', officePhone:'טלפון במשרד', mobile:'טלפון נייד',
         email:'אימייל',
         preview:'תצוגה מקדימה', placeholder:'החתימה תופיע כאן לאחר מילוי פרטי החובה.',
-        rich:'העתקת חתימה מעוצבת', image:'העתקה כתמונה', copiedLabel:'הועתק ✓',
+        rich:'העתק חתימה מעוצבת (מומלץ)', image:'העתקה כתמונה', copiedLabel:'הועתק ✓',
         copied:'הועתק ונרשם בהצלחה.',
         phoneHint:'יש למלא לפחות טלפון אחד (משרד או נייד).',
         infoLinesHint:'לינק ל-ResearchGate / ORCID / Google Scholar וכו\' יוצג אוטומטית כתווית נקייה וקלילה ללחיצה, למשל: ResearchGate · ORCID',
-        footerLinesHint:'אותו דבר כאן - הדביקו קישור פרופיל מלא, הוא יוצג בשורה אחת ככפתור קליק קטן, לא כ-URL ארוך.'
+        footerLinesHint:'אותו דבר כאן - הדביקו קישור פרופיל מלא, הוא יוצג בשורה אחת ככפתור קליק קטן, לא כ-URL ארוך.',
+        clearForm:'🗑 נקה טופס',
+        phoneTypeMobile:'נייד', phoneTypeLandline:'קווי',
+        addPhone:'+ הוסף טלפון נוסף', addEmail:'+ הוסף אימייל נוסף',
+        extraPhonePlaceholder:'מספר טלפון', extraEmailPlaceholder:'אימייל נוסף',
+        website:'אתר אינטרנט (אופציונלי)'
       },
       en: {
-        pageTitle:'Email Signature Generator', intro:'Enter your details, then copy the formatted signature into your email settings.',
-        namePrefix:'Prefix (optional)', nameSuffix:'Suffix (optional)',
+        pageTitle:'Email Signature Generator', intro:'Enter your details, then paste the formatted signature into your email app\'s signature settings (Outlook, Gmail, etc.).',
+        namePrefix:'Prefix (optional)', nameSuffix:'Suffix (optional)', namePrefixPlaceholder:'Dr. / Prof.',
         firstName:'First name', lastName:'Last name', title:'Title (optional)', unit:'Organizational unit (optional)',
-        infoLines:'Researcher information', footerLines:'Lines below contact details', contactSection:'Contact details',
+        infoLines:'Researcher information', footerLines:'Social media links', contactSection:'Contact details',
         addLine:'+ Add line', linePlaceholder:'Additional line', officePhone:'Office phone', mobile:'Mobile phone',
         email:'Email',
         preview:'Preview', placeholder:'Your signature will appear after required details are filled.',
-        rich:'Copy formatted signature', image:'Copy as image', copiedLabel:'Copied ✓',
+        rich:'Copy formatted signature (recommended)', image:'Copy as image', copiedLabel:'Copied ✓',
         copied:'Copied and logged successfully.',
         phoneHint:'Fill in at least one phone number (office or mobile).',
         infoLinesHint:'A ResearchGate / ORCID / Google Scholar (etc.) link is shown automatically as a clean clickable label, e.g.: ResearchGate · ORCID',
-        footerLinesHint:'Same here - paste a full profile link and it renders as a small one-line link, not a long raw URL.'
+        footerLinesHint:'Same here - paste a full profile link and it renders as a small one-line link, not a long raw URL.',
+        clearForm:'🗑 Clear form',
+        phoneTypeMobile:'Mobile', phoneTypeLandline:'Landline',
+        addPhone:'+ Add another phone', addEmail:'+ Add another email',
+        extraPhonePlaceholder:'Phone number', extraEmailPlaceholder:'Additional email',
+        website:'Website (optional)'
       }
     };
     let currentHtml = '';
@@ -162,6 +179,11 @@
       const data = Object.fromEntries(new FormData(form).entries());
       data.infoLines = Array.from(document.querySelectorAll('#infoLines input')).map(input => input.value);
       data.footerLines = Array.from(document.querySelectorAll('#footerLines input')).map(input => input.value);
+      data.extraPhones = Array.from(document.querySelectorAll('#extraPhones .line-row')).map(row => ({
+        type: row.querySelector('select').value,
+        value: row.querySelector('input').value
+      }));
+      data.extraEmails = Array.from(document.querySelectorAll('#extraEmails input')).map(input => input.value);
       return data;
     }
 
@@ -181,6 +203,66 @@
     document.querySelectorAll('[data-add-line]').forEach(button => {
       button.addEventListener('click', () => addLine(button.dataset.addLine, ''));
     });
+
+    function bindDynamicPhoneMask(input, select) {
+      input.addEventListener('input', () => {
+        const formatted = formatPhoneLive(input.value, select.value === 'mobile' ? 3 : 2);
+        if (formatted !== input.value) input.value = formatted;
+      });
+    }
+
+    function addPhoneLine(type, value) {
+      if (document.querySelectorAll('#extraPhones .line-row').length >= 3) return;
+      const row = document.createElement('div');
+      row.className = 'line-row';
+      row.innerHTML = '<select><option value="mobile"></option><option value="landline"></option></select>' +
+        '<input type="text" inputmode="tel" maxlength="12">' +
+        '<button type="button" class="remove-line" aria-label="Remove line">×</button>';
+      const select = row.querySelector('select');
+      const input = row.querySelector('input');
+      select.value = type || 'mobile';
+      input.value = value || '';
+      const text = copy[languageInput.value];
+      select.querySelector('option[value="mobile"]').textContent = text.phoneTypeMobile;
+      select.querySelector('option[value="landline"]').textContent = text.phoneTypeLandline;
+      input.placeholder = text.extraPhonePlaceholder;
+      bindDynamicPhoneMask(input, select);
+      row.querySelector('.remove-line').addEventListener('click', () => { row.remove(); schedulePreview(); });
+      select.addEventListener('change', schedulePreview);
+      document.getElementById('extraPhones').appendChild(row);
+      input.focus();
+      schedulePreview();
+    }
+
+    function addEmailLine(value) {
+      if (document.querySelectorAll('#extraEmails .line-row').length >= 3) return;
+      const row = document.createElement('div');
+      row.className = 'line-row';
+      row.innerHTML = '<input type="email" maxlength="120"><button type="button" class="remove-line" aria-label="Remove line">×</button>';
+      const input = row.querySelector('input');
+      input.value = value || '';
+      input.placeholder = copy[languageInput.value].extraEmailPlaceholder;
+      row.querySelector('.remove-line').addEventListener('click', () => { row.remove(); schedulePreview(); });
+      document.getElementById('extraEmails').appendChild(row);
+      input.focus();
+      schedulePreview();
+    }
+
+    document.getElementById('addPhoneBtn').addEventListener('click', () => addPhoneLine('mobile', ''));
+    document.getElementById('addEmailBtn').addEventListener('click', () => addEmailLine(''));
+
+    function clearForm() {
+      const currentLanguage = languageInput.value;
+      form.reset();
+      languageInput.value = currentLanguage;
+      ['infoLines', 'footerLines', 'extraPhones', 'extraEmails'].forEach(id => { document.getElementById(id).innerHTML = ''; });
+      currentHtml = '';
+      document.getElementById('preview').innerHTML = '<p class="placeholder">' + copy[currentLanguage].placeholder + '</p>';
+      setCopyEnabled(false);
+      statusNode.textContent = '';
+      document.getElementById('firstName').focus();
+    }
+    document.getElementById('clearForm').addEventListener('click', clearForm);
     document.querySelectorAll('[data-language]').forEach(button => {
       button.addEventListener('click', () => setLanguage(button.dataset.language));
     });
@@ -197,12 +279,19 @@
       document.querySelectorAll('[data-copy]').forEach(node => { node.textContent = text[node.dataset.copy]; });
       document.querySelectorAll('[data-add-line]').forEach(button => { button.textContent = text.addLine; });
       document.querySelectorAll('.line-row input').forEach(input => { input.placeholder = text.linePlaceholder; });
+      document.querySelectorAll('#extraPhones .line-row').forEach(row => {
+        row.querySelector('option[value="mobile"]').textContent = text.phoneTypeMobile;
+        row.querySelector('option[value="landline"]').textContent = text.phoneTypeLandline;
+        row.querySelector('input').placeholder = text.extraPhonePlaceholder;
+      });
+      document.querySelectorAll('#extraEmails .line-row input').forEach(input => { input.placeholder = text.extraEmailPlaceholder; });
       document.getElementById('pageTitle').textContent = text.pageTitle;
       document.getElementById('intro').textContent = text.intro;
       document.getElementById('previewTitle').textContent = text.preview;
       resetCopiedState(document.getElementById('copyRich'));
       resetCopiedState(document.getElementById('copyImage'));
       document.getElementById('phoneHint').textContent = text.phoneHint;
+      document.getElementById('namePrefix').placeholder = text.namePrefixPlaceholder;
       statusNode.textContent = '';
       schedulePreview();
     }
