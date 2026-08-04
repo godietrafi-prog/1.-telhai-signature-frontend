@@ -22,8 +22,10 @@
     .language { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:18px; }
     .language button { border:1px solid var(--green); background:#fff; color:var(--green); border-radius:8px; padding:9px; font:700 15px inherit; cursor:pointer; }
     .language button.active { color:#fff; background:var(--green); }
-    .clear-form { display:block; margin:0 0 18px; margin-inline-start:auto; border:1px solid #b9c8bc; background:#fff; color:#7b2929; border-radius:8px; padding:7px 12px; font:700 13px inherit; cursor:pointer; }
+    .clear-form { margin-inline-start:auto; border:1px solid #b9c8bc; background:#fff; color:#7b2929; border-radius:8px; padding:7px 12px; font:700 13px inherit; cursor:pointer; }
     .clear-form:hover { background:#fbf2f2; }
+    .footer-actions { display:flex; align-items:center; margin-top:8px; }
+    .footer-actions .add-line { margin-top:0; }
     .fields { display:grid; grid-template-columns:1fr 1fr; gap:13px; }
     .field.full { grid-column:1/-1; }
     .name-row { display:grid; grid-template-columns:1fr 1.2fr 1.2fr 0.9fr; gap:8px; align-items:end; }
@@ -69,7 +71,6 @@
           <button type="button" id="heButton" class="active" data-language="he">עברית</button>
           <button type="button" id="enButton" data-language="en">English</button>
         </div>
-        <button type="button" id="clearForm" class="clear-form" data-copy="clearForm">🗑 נקה טופס</button>
         <form id="signatureForm">
           <input type="hidden" name="language" id="language" value="he">
           <div class="fields">
@@ -83,14 +84,20 @@
             <div class="field full"><label for="unit" data-label="unit">יחידה ארגונית</label><input id="unit" name="unit" maxlength="120"></div>
             <div class="field full"><label data-label="infoLines">מידע נוסף לחוקר/ת</label><div id="infoLines" class="line-list"></div><button type="button" class="add-line" data-add-line="infoLines">+ הוסף שורה</button><span class="help-tip" data-hint-key="infoLinesHint" tabindex="0">?</span></div>
             <div class="section"><h3 class="section-title" data-copy="contactSection">פרטי קשר</h3></div>
-            <div class="field"><label for="officePhone" data-label="officePhone">טלפון במשרד</label><input id="officePhone" name="officePhone" inputmode="tel" autocomplete="off" maxlength="11" placeholder="04-8720008"></div>
             <div class="field"><label for="mobile" data-label="mobile">טלפון נייד</label><input id="mobile" name="mobile" inputmode="tel" autocomplete="tel" maxlength="12" placeholder="052-2824747"></div>
+            <div class="field"><label for="officePhone" data-label="officePhone">טלפון במשרד</label><input id="officePhone" name="officePhone" inputmode="tel" autocomplete="off" maxlength="11" placeholder="04-8720008"></div>
             <div class="field full" id="phoneHint" style="margin-top:-6px;color:#738078;font-size:13px;"></div>
             <div class="field full"><div id="extraPhones" class="line-list"></div><button type="button" class="add-line" id="addPhoneBtn" data-copy="addPhone">+ הוסף טלפון נוסף</button></div>
             <div class="field full"><label for="email" data-label="email">אימייל</label><input id="email" name="email" required type="email" maxlength="120" placeholder="name@telhai.ac.il"></div>
             <div class="field full"><div id="extraEmails" class="line-list"></div><button type="button" class="add-line" id="addEmailBtn" data-copy="addEmail">+ הוסף אימייל נוסף</button></div>
             <div class="field full"><label for="website" data-label="website">אתר אינטרנט (אופציונלי)</label><input id="website" name="website" maxlength="200" placeholder="www.example.com"></div>
-            <div class="field full"><label data-label="footerLines">קישורים לרשתות חברתיות</label><div id="footerLines" class="line-list"></div><button type="button" class="add-line" data-add-line="footerLines">+ הוסף שורה</button><span class="help-tip" data-hint-key="footerLinesHint" tabindex="0">?</span></div>
+            <div class="field full"><label data-label="footerLines">קישורים לרשתות חברתיות</label><div id="footerLines" class="line-list"></div>
+              <div class="footer-actions">
+                <button type="button" class="add-line" data-add-line="footerLines">+ הוסף שורה</button>
+                <span class="help-tip" data-hint-key="footerLinesHint" tabindex="0">?</span>
+                <button type="button" id="clearForm" class="clear-form" data-copy="clearForm">🗑 נקה טופס</button>
+              </div>
+            </div>
           </div>
           <div id="status" class="status" role="status" aria-live="polite"></div>
         </form>
