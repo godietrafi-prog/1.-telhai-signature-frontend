@@ -46,6 +46,15 @@
     h2 { margin:0 0 13px; font-size:21px; color:var(--green); }
     .preview { min-height:158px; display:flex; align-items:center; overflow:auto; padding:20px; border:1px dashed #9ab49f; border-radius:9px; background:#fff; }
     .placeholder { color:#748078; margin:auto; text-align:center; }
+    .req-checklist { margin:auto; }
+    .req-checklist-title { margin:0 0 12px; color:#536057; font-size:14px; font-weight:700; text-align:center; }
+    .req-list { display:grid; gap:10px; margin:0; padding:0; list-style:none; }
+    .req-item { display:flex; align-items:center; gap:9px; font-size:14px; color:#9aa69c; }
+    .req-item[data-done="true"] { color:var(--dark); }
+    .req-dot { position:relative; flex:0 0 18px; width:18px; height:18px; border-radius:50%; border:2px solid #c8d4ca; background:#fff; }
+    .req-item[data-done="true"] .req-dot { border-color:var(--green); background:var(--green); }
+    .req-dot::after { content:''; position:absolute; top:48%; left:50%; width:7px; height:4px; border-left:2px solid #fff; border-bottom:2px solid #fff; transform:translate(-50%,-60%) rotate(-45deg); opacity:0; }
+    .req-item[data-done="true"] .req-dot::after { opacity:1; }
     .actions { display:flex; flex-wrap:wrap; gap:9px; margin:15px 0; }
     .actions button { border:1px solid var(--green); color:var(--green); background:#fff; padding:8px 13px; border-radius:7px; font:700 14px inherit; cursor:pointer; }
     .actions button.copied { background:var(--green); color:#fff; }
@@ -124,7 +133,8 @@
         infoLines:'מידע נוסף לחוקר/ת', footerLines:'קישורים לרשתות חברתיות', contactSection:'פרטי קשר',
         addLine:'+ הוסף שורה', linePlaceholder:'שורה נוספת', officePhone:'טלפון במשרד', mobile:'טלפון נייד',
         email:'אימייל',
-        preview:'תצוגה מקדימה', placeholder:'החתימה תופיע כאן לאחר מילוי פרטי החובה.',
+        preview:'תצוגה מקדימה',
+        reqTitle:'כדי להציג תצוגה מקדימה:', reqName:'שם פרטי ושם משפחה', reqEmail:'כתובת אימייל', reqPhone:'טלפון (נייד או משרד)',
         rich:'העתק חתימה מעוצבת (מומלץ)', image:'העתקה כתמונה', copiedLabel:'הועתק ✓',
         copied:'הועתק ונרשם בהצלחה.',
         phoneHint:'יש למלא לפחות טלפון אחד (משרד או נייד).',
@@ -143,7 +153,8 @@
         infoLines:'Researcher information', footerLines:'Social media links', contactSection:'Contact details',
         addLine:'+ Add line', linePlaceholder:'Additional line', officePhone:'Office phone', mobile:'Mobile phone',
         email:'Email',
-        preview:'Preview', placeholder:'Your signature will appear after required details are filled.',
+        preview:'Preview',
+        reqTitle:'To show a preview:', reqName:'First & last name', reqEmail:'Email address', reqPhone:'Phone (mobile or office)',
         rich:'Copy formatted signature (recommended)', image:'Copy as image', copiedLabel:'Copied ✓',
         copied:'Copied and logged successfully.',
         phoneHint:'Fill in at least one phone number (office or mobile).',
@@ -264,7 +275,7 @@
       languageInput.value = currentLanguage;
       ['infoLines', 'footerLines', 'extraPhones', 'extraEmails'].forEach(id => { document.getElementById(id).innerHTML = ''; });
       currentHtml = '';
-      document.getElementById('preview').innerHTML = '<p class="placeholder">' + copy[currentLanguage].placeholder + '</p>';
+      document.getElementById('preview').innerHTML = renderChecklist(gatherFormData());
       setCopyEnabled(false);
       statusNode.textContent = '';
       document.getElementById('firstName').focus();
@@ -303,10 +314,24 @@
       schedulePreview();
     }
 
+    function getRequirementStatus(data) {
+      return [
+        { key: 'reqName', done: !!(data.firstName.trim() && data.lastName.trim()) },
+        { key: 'reqEmail', done: /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email.trim()) },
+        { key: 'reqPhone', done: !!(data.officePhone.trim() || data.mobile.trim()) }
+      ];
+    }
+
     function isPreviewReady(data) {
-      return data.firstName.trim() && data.lastName.trim() && data.email.trim() &&
-        (data.officePhone.trim() || data.mobile.trim()) &&
-        /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email.trim());
+      return getRequirementStatus(data).every(item => item.done);
+    }
+
+    function renderChecklist(data) {
+      const text = copy[languageInput.value];
+      const items = getRequirementStatus(data).map(item =>
+        '<li class="req-item" data-done="' + item.done + '"><span class="req-dot"></span>' + text[item.key] + '</li>'
+      ).join('');
+      return '<div class="req-checklist"><p class="req-checklist-title">' + text.reqTitle + '</p><ul class="req-list">' + items + '</ul></div>';
     }
 
     function schedulePreview() {
@@ -318,7 +343,7 @@
       const data = gatherFormData();
       if (!isPreviewReady(data)) {
         currentHtml = '';
-        document.getElementById('preview').innerHTML = '<p class="placeholder">' + copy[languageInput.value].placeholder + '</p>';
+        document.getElementById('preview').innerHTML = renderChecklist(data);
         setCopyEnabled(false);
         return;
       }
