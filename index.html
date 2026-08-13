@@ -457,8 +457,23 @@
         const target = document.getElementById('preview').firstElementChild;
         const canvas = await html2canvas(target, {backgroundColor:'#ffffff', scale:2, useCORS:true, allowTaint:false});
         if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) {
+          const rect = target.getBoundingClientRect();
+          const displayWidth = Math.round(rect.width);
+          const displayHeight = Math.round(rect.height);
+          // scale:2 captures at double resolution for retina sharpness, but a bare
+          // PNG carries no display-size hint - mail apps that don't shrink oversized
+          // images to fit (most desktop clients) then render it at its native pixel
+          // count, twice the intended size. Pairing the PNG with an explicitly-sized
+          // <img> (as text/html) fixes the display size everywhere; apps that only
+          // accept a plain image still fall back to the PNG.
+          const dataUrl = canvas.toDataURL('image/png');
+          const html = '<img src="' + dataUrl + '" width="' + displayWidth + '" height="' + displayHeight +
+            '" style="width:' + displayWidth + 'px;height:' + displayHeight + 'px;max-width:100%;">';
           const blob = await new Promise((resolve, reject) => canvas.toBlob(value => value ? resolve(value) : reject(new Error('Could not create PNG.')), 'image/png'));
-          await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);
+          await navigator.clipboard.write([new ClipboardItem({
+            'text/html': new Blob([html], {type:'text/html'}),
+            'image/png': blob
+          })]);
         } else {
           const link = document.createElement('a');
           link.download = 'tel-hai-email-signature.png';
