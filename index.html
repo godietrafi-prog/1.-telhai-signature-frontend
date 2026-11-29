@@ -3,22 +3,19 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>מחולל חתימות תל-חי</title>
+  <title>מחולל חתימות דוא"ל – אוניברסיטת קריית שמונה, תל-חי</title>
   <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/godietrafi-prog/telhai-signature-assets/main/hills-icon.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;700&family=Poppins:wght@400;700&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <style>
-    :root { --green:#0B661B; --dark:#171717; --line:#d9e5db; --bg:#f4f7f4; }
+    :root { --green:#254b39; --mint:#7ae994; --gray:#606060; --dark:#2b332f; --line:#d4e0d8; --bg:#f4f7f5; }
     * { box-sizing:border-box; }
-    body { margin:0; background:var(--bg); color:var(--dark); font-family:'Assistant','Segoe UI',Arial,sans-serif; }
+    body { margin:0; background:var(--bg); color:var(--dark); font-family:'Aktiv Grotesk','Calibri',Arial,Helvetica,sans-serif; }
     .shell { width:min(1400px,calc(100% - 28px)); margin:28px auto; }
     header { margin-bottom:18px; text-align:center; }
     h1 { color:var(--green); margin:0 0 4px; font-size:30px; }
-    header p { margin:0; color:#536057; }
+    header p { margin:0; color:var(--gray); }
     .grid { display:grid; grid-template-columns:minmax(340px,500px) minmax(0,1fr); gap:20px; align-items:start; }
-    .card { background:#fff; border:1px solid var(--line); border-radius:14px; box-shadow:0 8px 28px rgba(20,65,28,.07); padding:22px; }
+    .card { background:#fff; border:1px solid var(--line); border-top:4px solid var(--mint); border-radius:14px; box-shadow:0 8px 28px rgba(37,75,57,.07); padding:22px; }
     .language { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:18px; }
     .language button { border:1px solid var(--green); background:#fff; color:var(--green); border-radius:8px; padding:9px; font:700 15px inherit; cursor:pointer; }
     .language button.active { color:#fff; background:var(--green); }
@@ -29,7 +26,7 @@
     .fields { display:grid; grid-template-columns:1fr 1fr; gap:13px; }
     .field.full { grid-column:1/-1; }
     .name-row { display:grid; grid-template-columns:1fr 1.2fr 1.2fr 0.9fr; gap:8px; align-items:end; }
-    .hint { margin:5px 0 0; color:#8a958c; font-size:12px; line-height:1.5; }
+    .hint { margin:5px 0 0; color:var(--gray); font-size:12px; line-height:1.5; }
     .section { grid-column:1/-1; border-top:1px solid var(--line); padding-top:14px; margin-top:3px; }
     .section-title { margin:0 0 10px; color:var(--green); font-size:16px; }
     .line-list { display:grid; gap:8px; }
@@ -37,32 +34,35 @@
     .line-row select { flex:0 0 90px; border:1px solid #b9c8bc; border-radius:7px; padding:10px 6px; font:15px inherit; color:var(--dark); background:#fff; }
     .remove-line { flex:0 0 34px; height:38px; border:1px solid #b9c8bc; border-radius:7px; background:#fff; color:#7b2929; font:700 18px Arial,sans-serif; cursor:pointer; }
     .add-line { margin-top:8px; border:0; background:transparent; color:var(--green); padding:3px 0; font:700 14px inherit; cursor:pointer; }
-    .help-tip { display:inline-flex; align-items:center; justify-content:center; width:16px; height:16px; margin-inline-start:6px; border-radius:50%; background:#c8d4ca; color:#33422f; font:700 11px Arial,sans-serif; cursor:help; position:relative; vertical-align:middle; }
-    .help-tip:hover::after { content:attr(data-tip); position:absolute; bottom:135%; inset-inline-start:50%; transform:translateX(-50%); background:#26332a; color:#fff; padding:9px 11px; border-radius:7px; font:400 12px/1.45 'Assistant',Arial,sans-serif; white-space:normal; width:230px; text-align:start; z-index:20; box-shadow:0 6px 18px rgba(0,0,0,.2); }
-    .help-tip:hover::before { content:''; position:absolute; bottom:118%; inset-inline-start:50%; transform:translateX(-50%); border:6px solid transparent; border-top-color:#26332a; z-index:20; }
-    label { display:block; font-weight:700; margin-bottom:4px; }
+    .help-tip { display:inline-flex; align-items:center; justify-content:center; width:16px; height:16px; margin-inline-start:6px; border-radius:50%; background:#c8d4ca; color:#254b39; font:700 11px Arial,sans-serif; cursor:help; position:relative; vertical-align:middle; }
+    .help-tip:hover::after, .help-tip:focus::after { content:attr(data-tip); position:absolute; bottom:135%; inset-inline-start:50%; transform:translateX(-50%); background:#254b39; color:#fff; padding:9px 11px; border-radius:7px; font:400 12px/1.45 'Aktiv Grotesk','Calibri',Arial,sans-serif; white-space:normal; width:240px; text-align:start; z-index:20; box-shadow:0 6px 18px rgba(0,0,0,.2); }
+    .help-tip:hover::before, .help-tip:focus::before { content:''; position:absolute; bottom:118%; inset-inline-start:50%; transform:translateX(-50%); border:6px solid transparent; border-top-color:#254b39; z-index:20; }
+    label { display:block; font-weight:700; margin-bottom:4px; color:var(--green); }
     input { width:100%; border:1px solid #b9c8bc; border-radius:7px; padding:10px 11px; font:16px inherit; color:var(--dark); background:#fff; }
-    input:focus { outline:3px solid rgba(11,102,27,.12); border-color:var(--green); }
+    input:focus { outline:3px solid rgba(37,75,57,.14); border-color:var(--green); }
     h2 { margin:0 0 13px; font-size:21px; color:var(--green); }
-    .preview { min-height:158px; display:flex; align-items:center; overflow:auto; padding:20px; border:1px dashed #9ab49f; border-radius:9px; background:#fff; }
-    .placeholder { color:#748078; margin:auto; text-align:center; }
+    .preview { min-height:168px; display:flex; align-items:center; overflow:auto; padding:20px; border:1px dashed #9ab4a6; border-radius:9px; background:#fff; }
+    .placeholder { color:var(--gray); margin:auto; text-align:center; }
     .req-checklist { margin:auto; }
-    .req-checklist-title { margin:0 0 12px; color:#536057; font-size:14px; font-weight:700; text-align:center; }
+    .req-checklist-title { margin:0 0 12px; color:var(--gray); font-size:14px; font-weight:700; text-align:center; }
     .req-list { display:grid; gap:10px; margin:0; padding:0; list-style:none; }
-    .req-item { display:flex; align-items:center; gap:9px; font-size:14px; color:#9aa69c; }
+    .req-item { display:flex; align-items:center; gap:9px; font-size:14px; color:#9aa69e; }
     .req-item[data-done="true"] { color:var(--dark); }
     .req-dot { position:relative; flex:0 0 18px; width:18px; height:18px; border-radius:50%; border:2px solid #c8d4ca; background:#fff; }
     .req-item[data-done="true"] .req-dot { border-color:var(--green); background:var(--green); }
     .req-dot::after { content:''; position:absolute; top:48%; left:50%; width:7px; height:4px; border-left:2px solid #fff; border-bottom:2px solid #fff; transform:translate(-50%,-60%) rotate(-45deg); opacity:0; }
     .req-item[data-done="true"] .req-dot::after { opacity:1; }
-    .actions { display:flex; flex-wrap:wrap; gap:9px; margin:15px 0; }
+    .actions { display:flex; flex-wrap:wrap; align-items:center; gap:9px; margin:15px 0 8px; }
     .actions button { border:1px solid var(--green); color:var(--green); background:#fff; padding:8px 13px; border-radius:7px; font:700 14px inherit; cursor:pointer; }
+    .actions button:disabled { opacity:.45; cursor:not-allowed; }
     .actions button.copied { background:var(--green); color:#fff; }
+    .action-group { display:inline-flex; align-items:center; }
+    .mobile-note { margin:4px 0 0; font-size:12.5px; color:var(--gray); line-height:1.5; }
     .status { min-height:22px; margin-top:10px; font-weight:700; }
     .status.error { color:#9c2323; }
     .status.ok { color:var(--green); }
-    #copySource { position:fixed; left:-10000px; top:0; }
-    .credit { text-align:center; margin-top:16px; padding-top:12px; border-top:1px solid var(--line); color:#738078; font:11px 'Poppins',Arial,sans-serif; letter-spacing:.05em; }
+    #copySource, #mobileCopySource { position:fixed; left:-10000px; top:0; }
+    .credit { text-align:center; margin-top:16px; padding-top:12px; border-top:1px solid var(--line); color:var(--gray); font:11px 'Aktiv Grotesk','Calibri',Arial,sans-serif; letter-spacing:.04em; }
     .credit a { color:inherit; text-decoration:underline; text-underline-offset:2px; }
     .credit a:hover { color:var(--green); }
     @media (max-width:780px) { .grid { grid-template-columns:1fr; } .fields { grid-template-columns:1fr; } .field.full { grid-column:auto; } .name-row { grid-template-columns:1fr 1fr; } }
@@ -71,7 +71,7 @@
 <body>
   <main class="shell">
     <header>
-      <h1 id="pageTitle">מחולל חתימות דוא"ל</h1>
+      <h1 id="pageTitle">מחולל חתימות דוא"ל – אוניברסיטת קריית שמונה, תל-חי</h1>
       <p id="intro">מלאו את הפרטים והעתיקו את החתימה המעוצבת להגדרות החתימה בתוכנת הדוא"ל שלכם (Outlook, Gmail וכו').</p>
     </header>
     <div class="grid">
@@ -95,7 +95,7 @@
             <div class="section"><h3 class="section-title" data-copy="contactSection">פרטי קשר</h3></div>
             <div class="field"><label for="mobile" data-label="mobile">טלפון נייד</label><input id="mobile" name="mobile" inputmode="tel" autocomplete="tel" maxlength="12" placeholder="052-2824747"></div>
             <div class="field"><label for="officePhone" data-label="officePhone">טלפון במשרד</label><input id="officePhone" name="officePhone" inputmode="tel" autocomplete="off" maxlength="11" placeholder="04-8720008"></div>
-            <div class="field full" id="phoneHint" style="margin-top:-6px;color:#738078;font-size:13px;"></div>
+            <div class="field full" id="phoneHint" style="margin-top:-6px;color:#606060;font-size:13px;"></div>
             <div class="field full"><div id="extraPhones" class="line-list"></div><button type="button" class="add-line" id="addPhoneBtn" data-copy="addPhone">+ הוסף טלפון נוסף</button></div>
             <div class="field full"><label for="email" data-label="email">אימייל</label><input id="email" name="email" required type="email" maxlength="120" placeholder="name@telhai.ac.il"></div>
             <div class="field full"><div id="extraEmails" class="line-list"></div><button type="button" class="add-line" id="addEmailBtn" data-copy="addEmail">+ הוסף אימייל נוסף</button></div>
@@ -116,10 +116,16 @@
         <h2 id="previewTitle">תצוגה מקדימה</h2>
         <div id="preview" class="preview"><p class="placeholder">החתימה תופיע כאן לאחר יצירה.</p></div>
         <div class="actions">
-          <button type="button" id="copyRich" disabled>העתק חתימה מעוצבת</button>
-          <button type="button" id="copyImage" disabled>העתק כתמונה</button>
+          <button type="button" id="copyRich" disabled>העתק חתימה מעוצבת (מומלץ)</button>
+          <span class="action-group">
+            <button type="button" id="copyMobile" disabled>העתק ל-Outlook מובייל</button>
+            <span class="help-tip" data-hint-key="mobileHint" tabindex="0">?</span>
+          </span>
+          <button type="button" id="copyImage" disabled>העתקה כתמונה</button>
         </div>
+        <p id="mobileNote" class="mobile-note"></p>
         <div id="copySource" contenteditable="true" aria-hidden="true"></div>
+        <div id="mobileCopySource" contenteditable="true" aria-hidden="true"></div>
       </section>
     </div>
   </main>
@@ -127,6 +133,7 @@
     const API_URL = 'https://script.google.com/macros/s/AKfycbxl-hpgdhNHpHdWu2Ue1VU6WLAaD75aeXNa-POVkoS4JaZGCZQa1M_moK3hFfhTrurXXQ/exec';
     const copy = {
       he: {
+        docTitle:'מחולל חתימות דוא"ל – אוניברסיטת קריית שמונה, תל-חי',
         pageTitle:'מחולל חתימות דוא"ל', intro:'מלאו את הפרטים והעתיקו את החתימה המעוצבת להגדרות החתימה בתוכנת הדוא"ל שלכם (Outlook, Gmail וכו\').',
         namePrefix:'תואר (אופציונלי)', nameSuffix:'תארים (אופציונלי)', namePrefixPlaceholder:'ד"ר / פרופ\'',
         firstName:'שם פרטי', lastName:'שם משפחה', title:'תפקיד (אופציונלי)', unit:'יחידה ארגונית (אופציונלי)',
@@ -135,8 +142,11 @@
         email:'אימייל',
         preview:'תצוגה מקדימה',
         reqTitle:'כדי להציג תצוגה מקדימה:', reqName:'שם פרטי ושם משפחה', reqEmail:'כתובת אימייל', reqPhone:'טלפון (נייד או משרד)',
-        rich:'העתק חתימה מעוצבת (מומלץ)', image:'העתקה כתמונה', copiedLabel:'הועתק ✓',
+        rich:'העתק חתימה מעוצבת (מומלץ)', mobileBtn:'העתק ל-Outlook מובייל', image:'העתקה כתמונה', copiedLabel:'הועתק ✓',
         copied:'הועתק ונרשם בהצלחה.',
+        copiedMobile:'הועתק ל-Outlook מובייל ✓ — פתחו את אפליקציית Outlook בנייד ← הגדרות ← חתימה ← הדביקו.',
+        mobileHint:'גרסה נקייה בעמודה אחת ללא טבלאות ותמונות (שנשברות בהדבקה ל-Outlook באייפון ובאנדרואיד).',
+        mobileNote:'לשימוש באפליקציית Outlook בנייד: לחצו על "העתק ל-Outlook מובייל" והדביקו בהגדרות ← חתימה.',
         phoneHint:'יש למלא לפחות טלפון אחד (משרד או נייד).',
         infoLinesHint:'לינק ל-ResearchGate / ORCID / Google Scholar וכו\' יוצג אוטומטית כתווית נקייה וקלילה ללחיצה, למשל: ResearchGate · ORCID',
         footerLinesHint:'אותו דבר כאן - הדביקו קישור פרופיל מלא, הוא יוצג בשורה אחת ככפתור קליק קטן, לא כ-URL ארוך.',
@@ -147,6 +157,7 @@
         website:'אתר אינטרנט (אופציונלי)'
       },
       en: {
+        docTitle:'Email Signature Generator – University of Kiryat Shmona, Tel-Hai',
         pageTitle:'Email Signature Generator', intro:'Enter your details, then paste the formatted signature into your email app\'s signature settings (Outlook, Gmail, etc.).',
         namePrefix:'Prefix (optional)', nameSuffix:'Suffix (optional)', namePrefixPlaceholder:'Dr. / Prof.',
         firstName:'First name', lastName:'Last name', title:'Title (optional)', unit:'Organizational unit (optional)',
@@ -155,8 +166,11 @@
         email:'Email',
         preview:'Preview',
         reqTitle:'To show a preview:', reqName:'First & last name', reqEmail:'Email address', reqPhone:'Phone (mobile or office)',
-        rich:'Copy formatted signature (recommended)', image:'Copy as image', copiedLabel:'Copied ✓',
+        rich:'Copy formatted signature (recommended)', mobileBtn:'Copy for Outlook Mobile', image:'Copy as image', copiedLabel:'Copied ✓',
         copied:'Copied and logged successfully.',
+        copiedMobile:'Copied for Outlook Mobile ✓ — open Outlook mobile → Settings → Signature → Paste.',
+        mobileHint:'Single-column, table- and image-free version designed for Outlook on iOS and Android (where desktop tables/images break on paste).',
+        mobileNote:'For the Outlook mobile app: click "Copy for Outlook Mobile", then paste in Settings → Signature.',
         phoneHint:'Fill in at least one phone number (office or mobile).',
         infoLinesHint:'A ResearchGate / ORCID / Google Scholar (etc.) link is shown automatically as a clean clickable label, e.g.: ResearchGate · ORCID',
         footerLinesHint:'Same here - paste a full profile link and it renders as a small one-line link, not a long raw URL.',
@@ -168,17 +182,14 @@
       }
     };
     let currentHtml = '';
+    let currentMobileHtml = '';
+    let currentMobileText = '';
     let previewTimer = 0;
     let previewSequence = 0;
     const form = document.getElementById('signatureForm');
     const languageInput = document.getElementById('language');
     const statusNode = document.getElementById('status');
 
-    /**
-     * Live-formats a phone input as the user types raw digits, inserting the
-     * dash after the local area/prefix code (04-XXXXXXX for office, 054-XXXXXXX
-     * for mobile) instead of requiring the user to type the dash themselves.
-     */
     function formatPhoneLive(rawValue, prefixLen) {
       const digits = rawValue.replace(/\D/g, '').slice(0, prefixLen + 7);
       if (digits.length <= prefixLen) return digits;
@@ -275,6 +286,8 @@
       languageInput.value = currentLanguage;
       ['infoLines', 'footerLines', 'extraPhones', 'extraEmails'].forEach(id => { document.getElementById(id).innerHTML = ''; });
       currentHtml = '';
+      currentMobileHtml = '';
+      currentMobileText = '';
       document.getElementById('preview').innerHTML = renderChecklist(gatherFormData());
       setCopyEnabled(false);
       statusNode.textContent = '';
@@ -288,6 +301,7 @@
     function setLanguage(language) {
       languageInput.value = language;
       const text = copy[language];
+      document.title = text.docTitle;
       document.documentElement.lang = language;
       document.documentElement.dir = language === 'he' ? 'rtl' : 'ltr';
       form.dir = language === 'he' ? 'rtl' : 'ltr';
@@ -306,8 +320,8 @@
       document.getElementById('pageTitle').textContent = text.pageTitle;
       document.getElementById('intro').textContent = text.intro;
       document.getElementById('previewTitle').textContent = text.preview;
-      resetCopiedState(document.getElementById('copyRich'));
-      resetCopiedState(document.getElementById('copyImage'));
+      document.getElementById('mobileNote').textContent = text.mobileNote;
+      ['copyRich', 'copyMobile', 'copyImage'].forEach(id => resetCopiedState(document.getElementById(id)));
       document.getElementById('phoneHint').textContent = text.phoneHint;
       document.getElementById('namePrefix').placeholder = text.namePrefixPlaceholder;
       statusNode.textContent = '';
@@ -343,6 +357,8 @@
       const data = gatherFormData();
       if (!isPreviewReady(data)) {
         currentHtml = '';
+        currentMobileHtml = '';
+        currentMobileText = '';
         document.getElementById('preview').innerHTML = renderChecklist(data);
         setCopyEnabled(false);
         return;
@@ -351,13 +367,6 @@
       fetchPreview(data, sequence, true);
     }
 
-    /**
-     * Apps Script's /exec endpoint occasionally fails transiently (404 or a dropped
-     * connection, not a real validation error) - with no retry, that silently freezes
-     * the preview until some later edit happens to succeed, which looks like "editing
-     * this field doesn't update the preview" even though every field behaves the same.
-     * One retry after a short delay covers that without masking a real, persistent error.
-     */
     function fetchPreview(data, sequence, allowRetry) {
       fetch(API_URL, {
         method: 'POST',
@@ -383,13 +392,16 @@
     form.addEventListener('submit', event => event.preventDefault());
 
     function displaySignature(result) {
-      currentHtml = result.html;
+      currentHtml = result.html || '';
+      currentMobileHtml = result.mobileHtml || '';
+      currentMobileText = result.mobileText || '';
       document.getElementById('preview').innerHTML = currentHtml;
       document.getElementById('copySource').innerHTML = currentHtml;
+      document.getElementById('mobileCopySource').innerHTML = currentMobileHtml;
       setCopyEnabled(true);
     }
     function setCopyEnabled(enabled) {
-      ['copyRich', 'copyImage'].forEach(id => {
+      ['copyRich', 'copyMobile', 'copyImage'].forEach(id => {
         const btn = document.getElementById(id);
         btn.disabled = !enabled;
         resetCopiedState(btn);
@@ -397,7 +409,8 @@
     }
     function resetCopiedState(btn) {
       btn.classList.remove('copied');
-      btn.textContent = copy[languageInput.value][btn.id === 'copyRich' ? 'rich' : 'image'];
+      const key = btn.id === 'copyRich' ? 'rich' : (btn.id === 'copyMobile' ? 'mobileBtn' : 'image');
+      btn.textContent = copy[languageInput.value][key];
     }
     function showError(error) { setStatus(error && error.message ? error.message : String(error), 'error'); }
     function setStatus(message, type) {
@@ -405,15 +418,6 @@
       statusNode.className = 'status' + (type ? ' ' + type : '');
     }
 
-    /**
-     * Copying is the actual signal of real use, so logging happens here rather
-     * than behind a separate "Generate" button - the live preview already builds
-     * the same HTML without logging, so a button whose only remaining job was
-     * "log this" was easy to route around entirely (fill the form, copy straight
-     * from the preview, never click it). This call is fire-and-forget: the copy
-     * itself already succeeded client-side, so a logging hiccup shouldn't block
-     * or scare the user with an error after the fact.
-     */
     function logUsage() {
       fetch(API_URL, {
         method: 'POST',
@@ -424,26 +428,44 @@
         .catch(err => console.warn('Usage logging failed:', err));
     }
 
+    async function copyHtmlAndText(html, plainText, fallbackElementId) {
+      if (navigator.clipboard && window.ClipboardItem) {
+        await navigator.clipboard.write([new ClipboardItem({
+          'text/html': new Blob([html], {type:'text/html'}),
+          'text/plain': new Blob([plainText], {type:'text/plain'})
+        })]);
+      } else {
+        const source = document.getElementById(fallbackElementId);
+        const range = document.createRange();
+        range.selectNodeContents(source);
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+        document.execCommand('copy');
+        selection.removeAllRanges();
+      }
+    }
+
     document.getElementById('copyRich').addEventListener('click', async () => {
       const btn = document.getElementById('copyRich');
       if (btn.classList.contains('copied')) { resetCopiedState(btn); return; }
       try {
-        if (navigator.clipboard && window.ClipboardItem) {
-          await navigator.clipboard.write([new ClipboardItem({
-            'text/html': new Blob([currentHtml], {type:'text/html'}),
-            'text/plain': new Blob([document.getElementById('copySource').innerText], {type:'text/plain'})
-          })]);
-        } else {
-          const source = document.getElementById('copySource');
-          const range = document.createRange();
-          range.selectNodeContents(source);
-          const selection = window.getSelection();
-          selection.removeAllRanges();
-          selection.addRange(range);
-          document.execCommand('copy');
-          selection.removeAllRanges();
-        }
+        await copyHtmlAndText(currentHtml, document.getElementById('copySource').innerText, 'copySource');
         setStatus(copy[languageInput.value].copied, 'ok');
+        logUsage();
+        btn.classList.add('copied');
+        btn.textContent = copy[languageInput.value].copiedLabel;
+      } catch (error) { showError(error); }
+    });
+
+    document.getElementById('copyMobile').addEventListener('click', async () => {
+      const btn = document.getElementById('copyMobile');
+      if (btn.classList.contains('copied')) { resetCopiedState(btn); return; }
+      try {
+        const html = currentMobileHtml || currentHtml;
+        const plain = currentMobileText || document.getElementById('mobileCopySource').innerText;
+        await copyHtmlAndText(html, plain, 'mobileCopySource');
+        setStatus(copy[languageInput.value].copiedMobile, 'ok');
         logUsage();
         btn.classList.add('copied');
         btn.textContent = copy[languageInput.value].copiedLabel;
@@ -460,12 +482,6 @@
           const rect = target.getBoundingClientRect();
           const displayWidth = Math.round(rect.width);
           const displayHeight = Math.round(rect.height);
-          // scale:2 captures at double resolution for retina sharpness, but a bare
-          // PNG carries no display-size hint - mail apps that don't shrink oversized
-          // images to fit (most desktop clients) then render it at its native pixel
-          // count, twice the intended size. Pairing the PNG with an explicitly-sized
-          // <img> (as text/html) fixes the display size everywhere; apps that only
-          // accept a plain image still fall back to the PNG.
           const dataUrl = canvas.toDataURL('image/png');
           const html = '<img src="' + dataUrl + '" width="' + displayWidth + '" height="' + displayHeight +
             '" style="width:' + displayWidth + 'px;height:' + displayHeight + 'px;max-width:100%;">';
