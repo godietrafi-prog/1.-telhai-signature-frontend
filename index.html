@@ -42,6 +42,8 @@
     input:focus { outline:3px solid rgba(37,75,57,.14); border-color:var(--green); }
     h2 { margin:0 0 13px; font-size:21px; color:var(--green); }
     .preview { min-height:168px; display:flex; align-items:center; overflow:auto; padding:20px; border:1px dashed #9ab4a6; border-radius:9px; background:#fff; }
+    /* Name/university: Brand Book p. 27, Pantone 7479 (#7ae994). code.js also inlines this color for email copying. */
+    [data-signature-accent], [data-signature-accent] a { color:var(--mint); }
     .placeholder { color:var(--gray); margin:auto; text-align:center; }
     .req-checklist { margin:auto; }
     .req-checklist-title { margin:0 0 12px; color:var(--gray); font-size:14px; font-weight:700; text-align:center; }
@@ -392,6 +394,7 @@
     form.addEventListener('submit', event => event.preventDefault());
 
     function displaySignature(result) {
+      // Keep the fixed-px typography from code.js identical in preview and copied HTML.
       currentHtml = result.html || '';
       currentMobileHtml = result.mobileHtml || '';
       currentMobileText = result.mobileText || '';
