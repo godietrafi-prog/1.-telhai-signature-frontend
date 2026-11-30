@@ -7,8 +7,9 @@
   <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/godietrafi-prog/telhai-signature-assets/main/hills-icon.png">
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <style>
-    :root { --green:#254b39; --mint:#7ae994; --gray:#606060; --dark:#2b332f; --line:#d4e0d8; --bg:#f4f7f5; }
+    :root { --green:#254b39; --mint:#7ae994; --signature-green:#51bd72; --gray:#606060; --dark:#2b332f; --line:#d4e0d8; --bg:#f4f7f5; }
     * { box-sizing:border-box; }
+    /* Brand Book pp. 31-32: Aktiv Grotesk (Hebrew/English); p. 33: Calibri (Office). */
     body { margin:0; background:var(--bg); color:var(--dark); font-family:'Aktiv Grotesk','Calibri',Arial,Helvetica,sans-serif; }
     .shell { width:min(1400px,calc(100% - 28px)); margin:28px auto; }
     header { margin-bottom:18px; text-align:center; }
@@ -42,8 +43,8 @@
     input:focus { outline:3px solid rgba(37,75,57,.14); border-color:var(--green); }
     h2 { margin:0 0 13px; font-size:21px; color:var(--green); }
     .preview { min-height:168px; display:flex; align-items:center; overflow:auto; padding:20px; border:1px dashed #9ab4a6; border-radius:9px; background:#fff; }
-    /* Name/university: Brand Book p. 27, Pantone 7479 (#7ae994). code.js also inlines this color for email copying. */
-    [data-signature-accent], [data-signature-accent] a { color:var(--mint); }
+    /* Name/university: #51bd72 chosen by Rafi from Brand Book p. 28 (digital shadow palette); code.js also inlines it for copying. */
+    [data-signature-accent], [data-signature-accent] a { color:var(--signature-green); }
     .placeholder { color:var(--gray); margin:auto; text-align:center; }
     .req-checklist { margin:auto; }
     .req-checklist-title { margin:0 0 12px; color:var(--gray); font-size:14px; font-weight:700; text-align:center; }
